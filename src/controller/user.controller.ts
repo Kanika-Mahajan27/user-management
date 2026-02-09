@@ -16,7 +16,11 @@ export const createUser = (req: Request, res: Response) => {
 //GET USER (pagination + search)
 export const getUsers = (req: Request, res: Response)=>{
     const{page = "1", limit="5", search=""} = req.query;
-    const filtered = users.filter(user=>user.name.toLowerCase().includes((search as string).toLowerCase()) || user.email.toLowerCase().includes((search as string).toLowerCase()));
+    let filtered = users.filter(user=>user.name.toLowerCase().includes((search as string).toLowerCase()) || user.email.toLowerCase().includes((search as string).toLowerCase()));
+    
+    filtered = filtered.sort((a, b) =>
+        a.name.localeCompare(b.name)
+    );
     const startIndex = (Number(page)-1)*Number(limit);
     const paginated = filtered.slice(startIndex, startIndex + Number(limit));
     res.json({
@@ -45,7 +49,10 @@ export const updateUser = (req: Request, res: Response)=>{
     }
     const validated = userSchema.partial().parse(req.body);
     Object.assign(user, validated);
-    res.json(user);
+    res.json({
+        message: "User updated successfully",
+        data: users
+    });
 }
 
 // DELETE USER
@@ -54,5 +61,8 @@ export const deleteUser = (req: Request, res: Response) => {
   if (index === -1) return res.status(404).json({ message: "User not found" });
 
   users.splice(index, 1);
-  res.status(204).send();
+  res.json({
+    message: "User deleted successfully",
+    data: users
+  });
 };
